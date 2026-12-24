@@ -52,7 +52,10 @@ def exercise(p):
     p.select_option('#mode','12')
     assert 'Public transit' in p.inner_text('#ratio')
     p.click('#share')
-    assert p.is_visible('#copy') or 'Copied' in p.inner_text('#share')
+    p.wait_for_function("!document.querySelector('#copy').hidden || document.querySelector('#share').textContent.includes('Copied')")
+    assert p.locator('#deep').get_attribute('href')=='#place=933&mode=12&time=8'
+    if p.is_visible('#copy'):
+        assert p.input_value('#copy').endswith('#place=933&mode=12&time=8')
     p.click('#play')
     p.click('#map-play')
     assert 'Play' in p.inner_text('#play')
