@@ -1,16 +1,26 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "arrivalclock",
+  "title": "Arrival Clock",
+  "description": "See when people reached work in the 2021 Census. Compare commuting times, travel modes and workplace neighbourhoods across Canada.",
+  "category": "places",
+  "tags": [
+    "commuting",
+    "arrival time",
+    "travel time",
+    "public transit",
+    "cycling",
+    "census tracts",
+    "workplace",
+    "Statistics Canada",
+    "2021 Census"
+  ],
+  "icon": "route",
+  "url": "/arrivalclock/",
+  "source": "https://github.com/jsdyer/arrivalclock",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Statistics Canada’s 2021 Census table 98-10-0504-01 groups commuters by workplace, travel mode, arrival window and trip duration."
   }
 }

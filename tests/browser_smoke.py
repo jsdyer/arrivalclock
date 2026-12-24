@@ -1,93 +1,91 @@
-"""Exercise the built starter at a project subpath in Chromium."""
+"""Drive real source examples in Chromium at a GitHub Pages subpath."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import csv
+import io
 import shutil
 import tempfile
-import sys
 import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from build import build
-
 
 class QuietHandler(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
+    def log_message(self,*args):
         pass
 
+def exercise(p):
+    p.set_default_timeout(13500)
+    p.locator('#arrival strong').wait_for()
+    assert p.inner_text('#arrival strong')=='22,525'
+    assert '357,632' in p.inner_text('#record') and '15.9%' in p.inner_text('#ratio')
+    assert p.locator('#drawing path').count()==108
+    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    p.locator('#bars button').nth(6).click()
+    assert p.inner_text('#arrival strong')=='21,840'
+    p.select_option('#map-time','7')
+    assert p.inner_text('#arrival strong')=='22,525'
+    p.fill('#latlon','44.648, -63.575')
+    p.click('#locate button')
+    assert p.input_value('#area')=='2050009.00' and p.inner_text('#arrival strong')=='900'
+    assert 'place=2050009.00' in p.url
+    p.fill('#latlon','1,2')
+    p.click('#locate button')
+    assert 'No match' in p.inner_text('#located')
+    p.click('#zoomout');p.click('#zoomin');p.click('#fit')
+    p.fill('#query','0132.09')
+    p.locator('#rank button').click()
+    assert p.inner_text('#arrival strong')=='Suppressed'
+    p.click('#return')
+    p.select_option('#region','933')
+    p.wait_for_function("document.querySelector('#location').textContent==='Vancouver'")
+    p.select_option('#time','8')
+    assert p.inner_text('#arrival strong')=='112,030'
+    p.reload()
+    p.locator('#arrival strong').wait_for()
+    assert '1,807,829' in p.inner_text('#record')
+    with p.expect_download() as download:
+        p.click('#download')
+    rows=list(csv.reader(io.StringIO(download.value.path().read_text())))
+    assert len(rows)==17 and any('1807829'in r and '112030'in r for r in rows)
+    p.select_option('#mode','12')
+    assert 'Public transit' in p.inner_text('#ratio')
+    p.click('#share')
+    assert p.is_visible('#copy') or 'Copied' in p.inner_text('#share')
+    p.click('#play')
+    p.click('#map-play')
+    assert 'Play' in p.inner_text('#play')
+    p.select_option('#time','15')
+    assert p.locator('#scene').get_attribute('data-shift')=='night'
+    p.locator('#evidence summary').click()
+    assert p.locator('#breakdown tr').count()==16
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
 
 def main():
-    screenshots = ROOT / "browser-checks"
+    screenshots=ROOT/'browser-checks'
     screenshots.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory() as temporary:
-        shutil.copytree(ROOT / "dist", Path(temporary) / "example-tool")
-        example = Path(temporary) / "preset-fixture"
-        example.mkdir()
-        shutil.copytree(ROOT / "web", example / "web")
-        shutil.copytree(ROOT / "examples/common-pages", example / "common-pages")
-        for name in ("tool.json", "README.md"):
-            shutil.copyfile(ROOT / name, example / name)
-        build(example)
-        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=temporary))
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+    with tempfile.TemporaryDirectory() as temp:
+        shutil.copytree(ROOT/'dist',Path(temp)/'arrivalclock')
+        server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=temp))
+        threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
-            with sync_playwright() as p:
-                browser = p.chromium.launch()
-                page = browser.new_page(viewport={"width": 1280, "height": 1000})
-                errors = []
-                page.on("pageerror", lambda error: errors.append(str(error)))
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").input_value() == "Halifax\nLangley\nHalifax\nVancouver"
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert "1 duplicate removed" in page.locator("#status").inner_text()
-                page.locator("#input").fill('<img src=x onerror="alert(1)">\n<img src=x onerror="alert(1)">')
-                assert page.locator("#output").input_value() == '<img src=x onerror="alert(1)">'
-                assert page.locator("img").count() == 0
-                page.locator("#clear").click()
-                assert page.locator("#output").input_value() == ""
-                assert "Paste one item per line" in page.locator("#status").inner_text()
-                page.locator("#sample").click()
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
-                page.set_viewport_size({"width": 390, "height": 844})
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").bounding_box()["y"] < 844
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
-                page.goto(f"http://127.0.0.1:{server.server_port}/preset-fixture/dist/remove-duplicate-cities/")
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.locator("#input").fill("Surrey\nSurrey\nOttawa")
-                assert page.locator("#output").input_value() == "Surrey\nOttawa"
-                page.get_by_role("button", name="Restore example").click()
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                for mode in ("light", "dark"):
-                    page.emulate_media(color_scheme=mode)
-                    for theme in ("forest", "clay", "orchid", "lagoon", "cobalt"):
-                        ratios = page.evaluate("""theme => {
-                          document.documentElement.dataset.theme = theme;
-                          function luminance(rgb) {
-                            const values = rgb.match(/[0-9]+/g).slice(0,3).map(n => n/255)
-                              .map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4);
-                            return .2126*values[0]+.7152*values[1]+.0722*values[2];
-                          }
-                          return [['body','body'],['#status','section'],['#input','#input'],['#sample','#sample']]
-                            .map(([fg,bg]) => {
-                              const a=luminance(getComputedStyle(document.querySelector(fg)).color);
-                              const b=luminance(getComputedStyle(document.querySelector(bg)).backgroundColor);
-                              return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
-                            });
-                        }""", theme)
-                        assert min(ratios) >= 4.5, (theme, mode, ratios)
-                assert not errors, errors
-                browser.close()
-            print("Browser checks passed: project subpath, sample, clear, safe text and mobile layout")
+            with sync_playwright() as pw:
+                b=pw.chromium.launch()
+                for width in (320,1280):
+                    page=b.new_page(viewport={'width':width,'height':880})
+                    errors=[]
+                    page.on('pageerror',lambda e:errors.append(str(e)))
+                    page.goto(f'http://127.0.0.1:{server.server_port}/arrivalclock/')
+                    page.locator('#arrival strong').wait_for()
+                    page.screenshot(path=str(screenshots/f'{width}.png'),full_page=True)
+                    exercise(page)
+                    assert not errors,errors
+                    page.close()
+                    print('Passed arrival and map checks',width,flush=True)
+                b.close()
         finally:
             server.shutdown()
 
-
-if __name__ == "__main__":
+if __name__=='__main__':
     main()

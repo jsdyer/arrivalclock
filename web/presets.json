@@ -1,0 +1,10 @@
+{
+  "default": {"place":"205","mode":1,"time":7},
+  "examples": [
+    {"label":"Halifax morning","place":"205","mode":1,"time":7},
+    {"label":"Vancouver by transit","place":"933","mode":12,"time":8},
+    {"label":"Montréal by bike","place":"462","mode":19,"time":9},
+    {"label":"Toronto at night","place":"535","mode":1,"time":15}
+  ],
+  "playMilliseconds": 2200
+}

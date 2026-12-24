@@ -1,40 +1,134 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="station">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
-  {{VISIT_COUNTER}}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{{DESCRIPTION}}"><meta name="referrer" content="no-referrer">
+<title>When do Canadians get to work? Compare workplace arrivals with Arrival Clock · CoolCode</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css">
+<link rel="preload" href="./body.woff2" as="font" type="font/woff2" crossorigin>
+<script type="module" src="./app.mjs"></script>
+{{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
-      </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+<a class="skip" href="#main">Skip to the clock</a>
+<header class="wrap">
+<nav><a href="https://coolcode.ca/">← CoolCode.ca</a><div><a href="#map">Tract map</a><a href="#source">Sources</a></div></nav>
+<div class="mast"><h1><span aria-hidden="true"></span>{{TITLE}}</h1><div><p>When do people get to work? Explore Canada’s 2021 Census.</p>{{COMMITMENTS}}</div></div>
+</header>
+<main class="wrap" id="main">
+<p id="loading" role="status">Opening the workplace tables…</p>
+<noscript>Enable JavaScript for the clock and map. See the linked Statistics Canada table and worked example below.</noscript>
+<div id="tool" hidden>
+<section aria-label="Choose a commute" id="choose">
+<div class="controls">
+<label>Workplace region<select id="region"></select></label>
+<label>Area of work<select id="area"></select></label>
+<label>Main travel mode<select id="mode"></select></label>
+</div>
+<div class="chips" id="examples"></div>
+<p id="hint" role="status"></p>
+</section>
+<section class="station" aria-label="Workplace arrivals">
+<div class="scene" id="scene">
+<svg viewBox="0 0 600 350" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--sky)"/><stop offset=".71" stop-color="var(--glow)"/></linearGradient>
+<pattern id="windows" patternUnits="userSpaceOnUse" width="16" height="18"><rect x="3" y="4" width="9" height="6" fill="var(--window)" rx="1"/></pattern>
+<pattern id="girder" width="55" height="47" patternUnits="userSpaceOnUse"><path d="M0 0L28 37 55 0V47" fill="none" stroke="#557989" stroke-width="6"/></pattern>
+<g id="carriage"><rect x="0" y="2" width="151" height="56" rx="10" fill="#faeaaa"/><path d="M0 37H151V53H0Z" fill="#ed714f"/>
+<path d="M7 10h25v21H7zm71 0h28v21H78zm34 0h29v21h-29z" fill="#133951"/>
+<path d="M39 10h32v45H39z" fill="#1a5262"/><path d="M55 10v46" stroke="#faeaaa" stroke-width="2"/>
+<circle cx="21" cy="58" r="7" fill="#12293e"/><circle cx="130" cy="58" r="7" fill="#12293e"/></g>
+</defs>
+<rect width="600" height="350" fill="url(#sky)"/>
+<circle id="sun" cx="126" cy="118" r="48" fill="var(--orb)"/>
+<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".52"><path d="M49 81h65m-36 10h56M434 47h80m-40 12h67M378 94h38"/></g>
+<g fill="#fffda8" class="stars"><circle cx="170" cy="38" r="2"/><circle cx="438" cy="78" r="2"/><circle cx="116" cy="113" r="2"/><circle cx="512" cy="91" r="2"/><circle cx="72" cy="29" r="2"/></g>
+<path fill="#45678e" d="M0 172l86-54 26 18 54-15 90 28 51-26 111 29 61-39 34 8 48-23 39 29V300H0Z"/>
+<path fill="#26617a" d="M0 177h58v-25h24v-17h48v92h32v-55h40v-20h42v35h100v-64h61v60h53v-32h78v-28h64v180H0Z"/>
+<path id="towers" fill="#10384f" d="M0 224h30v-65h52v33h56v-80h17V73h3v39h15v116h201v-56h42v-55h47v78h26v-27h59v42h52v80H0Z"/>
+<use href="#towers" fill="url(#windows)" style="fill:url(#windows)"/>
+<path fill="url(#windows)" d="M30 159h52v91H30zm108-47h35v139h-35zm278 5h47v149h-47zm73 51h59v100h-59z"/>
+<path d="M294 172h12v148h-12z" fill="#092130"/>
+<g transform="translate(300 124)">
+<circle r="106" fill="#0b2e43"/><circle r="96" fill="#fff5d5"/><circle r="89" stroke="#28435b" stroke-width="7" stroke-dasharray="2.32 6.999" fill="none"/>
+<path id="wedge" fill="#ffb349" opacity=".68"/><g id="hours"></g>
+<path id="little" d="M0 8V-45" stroke="#102e44" stroke-width="10" stroke-linecap="round"/>
+<path id="big" d="M0 11V-76" stroke="#b93f24" stroke-width="6" stroke-linecap="round"/>
+<circle r="7" fill="#102e44"/>
+</g>
+<rect y="264" width="600" height="86" fill="#25536a"/>
+<g id="train" transform="translate(7 236)"><use href="#carriage"/><use href="#carriage" x="156"/><use href="#carriage" x="312"/>
+<g transform="translate(468 0)"><path d="M8 2H67Q86 2 93 14l25 31q8 13-8 13H8Q0 58 0 49V11Q0 2 8 2Z" fill="#faeaaa"/>
+<path d="M0 37h111l10 16H0Z" fill="#ed714f"/><path d="M61 10h25l18 21H61zm-52 0h37v21H9z" fill="#143954"/><circle cx="104" cy="43" r="5" fill="#fff"/><circle cx="17" cy="58" r="7" fill="#11263c"/><circle cx="92" cy="58" r="7" fill="#11263c"/></g></g>
+<rect y="301" width="600" height="49" fill="#102b43"/><rect y="301" width="600" height="49" fill="url(#girder)"/><rect y="302" width="600" height="7" fill="#091d32"/>
+</svg>
+</div>
+<div class="board">
+<div class="kicker">2021 Census <i></i> Local arrival time</div>
+<h2 id="location"></h2>
+<div class="step"><button id="back" aria-label="Earlier arrival window">‹</button><select id="time" aria-label="Arrival time at work"></select><button id="next" aria-label="Later arrival window">›</button></div>
+<p id="arrival" aria-live="polite"></p>
+<p id="ratio"></p>
+<div class="actions"><button id="play">▶ Play the day</button><button id="share">Copy link</button><a id="download" download>CSV ↓</a></div>
+<input id="copy" aria-label="Link to copy" readonly hidden>
+</div>
+</section>
+<div class="line"><p>Hands show the start time. The amber slice shows the full window.</p><a href="#evidence">Check this figure ↓</a></div>
+<div class="charts">
+<section class="card">
+<div class="kicker">Arrivals · commuters</div><h2>Morning rush</h2>
+<p>Pick a half hour to change the clock.</p>
+<div id="bars"></div><p id="peak"></p>
+</section>
+<section class="card">
+<div class="kicker" id="period"></div><h2>How long was the trip?</h2>
+<p id="average"></p><div id="duration"></div>
+<p>One way, in minutes. Rounded counts can differ from the total.</p>
+</section>
+</div>
+<section id="map" class="card">
+<div class="kicker">2021 Census tracts · workplace location</div>
+<h2 id="map-title">Find a workplace</h2><p id="map-note"></p>
+<div class="maptime"><label>Arrival window<select id="map-time"></select></label><button id="map-play">▶ Play the day</button></div>
+<div class="geo">
+<div>
+<div class="mapbox"><svg id="drawing" role="img" aria-label="Workplace tracts. Use the neighbouring list to choose a tract by number."></svg>
+<div class="zoom"><button aria-label="Zoom in" id="zoomin">+</button><button aria-label="Zoom out" id="zoomout">−</button><button id="fit">Fit</button></div>
+</div>
+<p id="hover">Select a shape or drag to move the map.</p>
+<div id="scale"></div>
+</div>
+<div class="chooser">
+<label>Find a tract by number<input type="search" id="query" placeholder="Tract number or DGUID"></label>
+<div id="rank" aria-label="Tracts by number of arrivals"></div>
+<form id="locate"><label>Or paste a workplace latitude, longitude<input id="latlon" placeholder="44.648, -63.575" autocomplete="off"></label><button>Find</button></form>
+<p id="located" role="status">Use decimal degrees in the selected region. The search stays on this device.</p>
+</div>
+</div>
+<div class="line"><button id="return">Whole region</button><a href="#main">Back to the clock ↑</a></div>
+<p>These simplified boundaries are approximate, especially near water and tract edges. Areas vary widely in size. Darker shades show larger commuter counts. The scale changes with each selection. Longer intervals cover more time.</p>
+</section>
+<section id="evidence" class="card">
+<div class="kicker">Reproduce the selection</div>
+<h2>Behind the clock</h2>
+<p id="fact"></p><p id="record"></p>
+<p><a href="https://www150.statcan.gc.ca/n1/tbl/csv/98100504-eng.zip">Download the source ZIP (19 MB)</a> · <a id="deep">View permalink</a></p>
+<details><summary>All 15 time windows and CSV records</summary>
+<p>The census grouped the rest of the day into larger windows. Compare raw counts over equal intervals only. Select a time to see the commute breakdown.</p>
+<div class="scroll"><table><thead><tr><th>Local time</th><th>People</th><th>Mean minutes</th><th>CSV record</th></tr></thead><tbody id="breakdown"></tbody></table></div>
+</details></section>
+</div>
+<!-- common-use-links -->
+<section id="source">
+<h2>What these counts mean</h2>
+<p>For example, 22,525 commuters usually reached workplaces in the Halifax metro area from 7:30 to 7:59 am. The 2021 Census estimates 141,780 there across the full day. That’s about 15.9% for this half hour.</p>
+<p>Statistics Canada’s <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810050401">table 98-10-0504-01</a> was released November 15, 2023. It covers workers aged 15 or older in private households with a usual workplace, based on the 25% census sample. These are typical arrival times during the pandemic. This group excludes those working at home or without a fixed workplace.</p>
+<p>Each region is a census metropolitan area or a census agglomeration divided into tracts. Workers are grouped by workplace. The trip usually starts at home, though other starting points are possible. Some mode categories overlap. Compare them individually. A zero can reflect rounding, “Suppressed” means a confidential value and “N/A” means the average does not apply.</p>
+<p id="coverage"></p>
+<p>Adapted from Statistics Canada, 2021 Census of Population and <a href="https://geo.statcan.gc.ca/geo_wa/rest/services/2021/Cartographic_boundary_files/MapServer/11">2021 cartographic boundaries</a> (<a href="https://data.source.coop/dataforcanada/d4c-datapkg-statistical/archive/statcan/boundaries/2021/lct_000b21a_e.zip">Data for Canada archive</a>). Used under the <a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada Open Licence</a>. This independent adaptation does not carry Statistics Canada’s endorsement.</p>
+<p>Choosing a region loads its public file from CoolCode. Tract filters, coordinates and calculations stay in this tab. Shared links include the selected area, mode and time. The station illustration is decorative.</p>
+</section>
+</main>
+<footer class="wrap"><span>By Jeffrey Dyer</span><a href="{{SOURCE_URL}}">Source code</a>{{ISSUE_LINK}}<a href="https://coolcode.ca/">CoolCode.ca</a></footer>
+</body></html>

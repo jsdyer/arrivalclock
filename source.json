@@ -1,0 +1,14 @@
+{
+  "title": "Commuting duration by main mode of commuting and time arriving at work: Census metropolitan areas, tracted census agglomerations and census tracts of work",
+  "id": "98-10-0504-01",
+  "year": "2021",
+  "released": "2023-11-15",
+  "checked": "2026-12-23",
+  "url": "https://www150.statcan.gc.ca/n1/tbl/csv/98100504-eng.zip",
+  "page": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810050401",
+  "hash": "1bd02740bd6bda04c34ad907060dbf5f1f89e30410dba0d3ea1661ff3ae2c417",
+  "boundary": "https://geo.statcan.gc.ca/geo_wa/rest/services/2021/Cartographic_boundary_files/MapServer/11",
+  "mirror": "https://data.source.coop/dataforcanada/d4c-datapkg-statistical/archive/statcan/boundaries/2021/lct_000b21a_e.zip",
+  "boundaryHash": "a645733a547cb01593c4a009ef870a5bec87957e789ddc100c7ac39a17a74726",
+  "simplifyMetres": 25
+}

@@ -93,7 +93,15 @@ def render_page(page, tool, asset_prefix):
         page = page.replace(placeholder, markup if on_coolcode else "")
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+    datasets = []
+    if slug == 'arrivalclock':
+        src = json.loads((ROOT / "web/capture/index.json").read_text())['source']
+        datasets = [{"@type": "Dataset", "@id": src["page"] + "#dataset", "name": src["title"],
+                     "url": src["page"], "identifier": src["id"], "description": tool["data_info"]["detail"],
+                     "datePublished": src["released"], "creator": {"@type": "Organization", "name": "Statistics Canada"},
+                     "temporalCoverage": src["year"], "spatialCoverage": "Canada",
+                     "distribution": {"@type": "DataDownload", "contentUrl": src["url"], "encodingFormat": "application/zip"}}]
+    return add_search_metadata(page, tool, category='EducationalApplication', datasets=datasets)
 
 
 def build(root=ROOT):
