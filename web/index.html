@@ -5,19 +5,111 @@
 <meta name="description" content="{{DESCRIPTION}}"><meta name="referrer" content="no-referrer">
 <title>When do Canadians get to work? Compare workplace arrivals with Arrival Clock · CoolCode</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./rush.css">
 <link rel="preload" href="./body.woff2" as="font" type="font/woff2" crossorigin>
 <script type="module" src="./app.mjs"></script>
 {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-<a class="skip" href="#main">Skip to the clock</a>
+<a class="skip" href="#main">Skip to Arrival Clock</a>
 <header class="wrap">
 <nav><a href="https://coolcode.ca/">← CoolCode.ca</a><div><a href="#map">Tract map</a><a href="#source">Sources</a></div></nav>
-<div class="mast"><h1><span aria-hidden="true"></span>{{TITLE}}</h1><div><p>When do people get to work? Explore Canada’s 2021 Census.</p>{{COMMITMENTS}}</div></div>
+<div class="mast"><h1><span aria-hidden="true"></span>{{TITLE}}</h1><div><p>Guess the rush or map workplace arrivals in the 2021 Census.</p>{{COMMITMENTS}}</div></div>
 </header>
 <main class="wrap" id="main">
 <p id="loading" role="status">Opening the workplace tables…</p>
-<noscript>Enable JavaScript for the clock and map. See the linked Statistics Canada table and worked example below.</noscript>
+<noscript>Enable JavaScript for the morning game, clock and map. See the linked Statistics Canada table and worked example below.</noscript>
+<div class="switch" id="switch" hidden><button id="rush-tab" aria-controls="rush">Morning game</button><button id="clock-tab" aria-controls="tool">Clock &amp; tract map</button></div>
+<section id="rush" hidden aria-label="Morning peak challenge">
+<div id="race">
+<div class="skyline" id="skyline">
+<svg viewBox="0 0 600 310" aria-hidden="true">
+<defs>
+<linearGradient id="morning-sky" x1="0" y1="0" x2="0" y2="1">
+<stop stop-color="var(--blue)"/><stop offset=".55" stop-color="#ffcf90"/><stop offset="1" stop-color="#ef8371"/>
+</linearGradient>
+<pattern id="offices" patternUnits="userSpaceOnUse" width="14" height="16"><rect x="3" y="4" width="6" height="7" rx="1" fill="#a7daea"/></pattern>
+<g id="wheels"><circle r="10" fill="#0b283d"/><circle r="5" fill="#cce6e4"/></g>
+<g id="bus">
+<rect x="-66" y="-50" width="132" height="48" fill="currentColor" rx="8"/>
+<path fill="#14344c" d="M-66-41H66v21H-66zM18-41h24v39H18z"/>
+<path d="M-43-41v21m20 0v-21m20 0v21m31 18v-39m20 0v21" stroke="currentColor" stroke-width="4"/>
+<path d="M-66-14h84m24 0h24" stroke="#fdf3cf" stroke-width="5"/>
+<use href="#wheels" x="-45"/><use href="#wheels" x="47"/>
+<circle cx="62" cy="-9" r="3.5" fill="white"/>
+</g>
+<g id="car"><path d="M-52-4v-15q0-8 10-8l16-14h34q8 0 14 8l9 11 17 2q10 1 10 10v6Z" fill="currentColor"/>
+<path d="M-34-26l12-11H-8v11zm32 0v-11H8q4 0 8 5l6 6Z" fill="#163850"/>
+<use href="#wheels" x="-31"/><use href="#wheels" x="34"/><rect x="47" y="-17" width="10" height="6" fill="#fff8dc" rx="2"/></g>
+<g id="walker"><circle cx="1" cy="-43" r="8" fill="#10293f"/>
+<path d="M2-17L-5-3-14 4M1-13l11 7 3 12M-10-14l2-11 10-6 9 10 10-1" stroke="#10293f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M-1-12 1-30" stroke="currentColor" stroke-width="14" stroke-linecap="round"/></g>
+<g id="bike" fill="none" stroke="#10293f" stroke-width="4"><circle r="13" cx="-23" cy="-5"/><circle r="13" cx="23" cy="-5"/>
+<path d="M-23-5H0L13-22H-9ZM23-5 10-28h10M0-5l-10-16"/>
+<circle r="5" cx="8" cy="-46" fill="#10293f"/>
+<path d="M2-5-8-20 5-13m-5-24 7 12 10-2" stroke-width="6" stroke-linejoin="round"/>
+<path d="M-8-22 1-36" stroke-width="12" stroke="currentColor" stroke-linecap="round"/></g>
+<g id="pin"><circle cy="-21" r="26" fill="currentColor"/><path d="M-12-21h24m-9-9 9 9-9 9" fill="none" stroke="#10293f" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/></g>
+</defs>
+<rect width="600" height="310" fill="url(#morning-sky)"/>
+<circle id="sunrise" cx="315" cy="82" r="58" fill="#fff5b8" stroke="#ffefad66" stroke-width="20"/>
+<path d="M20 50h65m-19 12h101m238-16h44m-16-10h87M258 89h73" stroke="#fff8e9" opacity=".72" stroke-width="7" stroke-linecap="round"/>
+<path d="M200 45q7-2 15 5 4-8 13-11m144 25q7-1 12 5 7-8 15-8" fill="none" stroke="#4f5676" stroke-width="3"/>
+<path d="M0 120l90-23 53 27 33-10 34 4 52-8 68 24 96-72 120 35 54-31v144H0" fill="#947592"/>
+<path d="M0 115h57V72h38v60h78V92h46v60h137V90h34v34h103V72h38v50h69v91H0" fill="#556584"/>
+<g stroke="#224566" stroke-width="4" fill="none">
+<path d="M106 151Q180 144 199 69Q284 200 375 69Q410 152 465 151M195 69h8m168 0h8M225 100v79m24-62v62m24-50v50m24-50v50m24-54v54m26-73v73"/>
+<path d="M199 62v145M375 62v145" stroke-width="7"/></g>
+<path d="M0 80h46v79h49V48h46v76h22v78h236V106h26V64h28V11h3v53h23v89h24V89h46V41h51v178H0" fill="#153e59"/>
+<path d="M6 85h34v84H6zm94-30h38v109h-38zm332 14h39v112h-39zm77 26h34v98h-34zm46-48h40v112h-40z" fill="url(#offices)"/>
+<rect y="161" width="600" height="72" fill="#37728b"/><path d="M0 164H600M0 222H600" stroke="#0c273d" stroke-width="10"/>
+<path d="M0 180H600M0 200H600M0 215H600" stroke="#7cb5ce" stroke-width="3" stroke-dasharray="65 33 10 39"/>
+<path d="M0 241H600V310H0Z" fill="#1b4158"/><path d="M0 301H600" stroke="#e7f0ed" opacity=".85" stroke-width="4" stroke-dasharray="29 21"/>
+<g stroke="#0c273d" stroke-width="9"><path d="M0 242H600M44 222v26m112-26v26m295-26v26m111-26v26"/></g>
+<g id="meters" transform="translate(75)">
+<path d="M0 164H450M0 297H450" stroke="#0a253c" stroke-width="12"/>
+<path d="M0 164H450" stroke="var(--gold)" stroke-width="8" id="laneA"/>
+<path d="M0 297H450" stroke="var(--sea)" stroke-width="8" id="laneB"/>
+<path d="M0 156v16m450-16v16M0 289v16m450-16v16" stroke="#fff" stroke-width="4"/>
+</g>
+<use id="rideA" class="first" y="149" href="#bus"/>
+<use id="rideB" class="second" y="281" href="#car"/>
+</svg>
+<div id="readouts"></div>
+</div>
+<div class="concourse">
+<div class="kicker">2021 Census · 5 to 9 am local</div>
+<h2 id="question" tabindex="-1"></h2>
+<p id="prompt"></p>
+<div id="options" aria-label="Choose a half hour"></div>
+<div id="reveal" hidden>
+<div id="legend" aria-live="polite" aria-atomic="true"></div>
+<div id="columns" aria-label="Workplace arrivals by half hour"></div>
+<p class="scale-note" id="axis"></p>
+<div class="actions"><button type="button" id="morning-play">▶ Play morning</button><button id="another">Next round →</button></div>
+</div>
+<div class="rush-links"><button id="give-up">Show me the answer</button><button id="rush-share">Copy link</button><a id="verify" href="#rush-source" hidden>Check counts ↓</a><a id="adjust" href="#pair">Change place ↓</a></div>
+<input id="rush-copy" aria-label="Link to copy" readonly hidden>
+</div>
+</div>
+<p id="scope">Workers with a usual workplace in the 2021 Census, during the pandemic. Each half hour uses local time. <a href="#source">Who’s included?</a></p>
+<section class="card" id="pair">
+<div class="kicker">Make your own comparison</div>
+<h2>When does your city wake up?</h2>
+<p>Try two travel modes, two regions or even two workplace neighbourhoods.</p>
+<div id="races"></div>
+<div id="lineup"></div>
+<div class="actions"><button id="new-round">Guess the peak</button><button id="compare">Compare mornings</button><button id="reverse">Swap A and B</button></div>
+<p id="rush-hint" role="status"></p>
+</section>
+<section id="rush-source" class="card" hidden>
+<div class="kicker">Check the answer</div>
+<h2>All eight half hours</h2>
+<p>Each peak is the largest published count from 5 to 9 am. Divide the selected count by that peak for each bar’s height and each marker’s position along its lane. We accept every tied peak and compare start times only when both peaks are unique. A small gap in counts can reflect rounding. Travel modes can overlap.</p>
+<p>Open a count to see the clock, map, trip durations and CSV download. For the originals, see <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810050401">Statistics Canada table 98-10-0504-01</a> or the <a href="https://www150.statcan.gc.ca/n1/tbl/csv/98100504-eng.zip">source ZIP</a>. Records in 98100504.csv count the header as 1.</p>
+<div id="receipts"></div>
+</section>
+</section>
 <div id="tool" hidden>
 <section aria-label="Choose a commute" id="choose">
 <div class="controls">
@@ -127,7 +219,7 @@
 <p>Each region is a census metropolitan area or a census agglomeration divided into tracts. Workers are grouped by workplace. The trip usually starts at home, though other starting points are possible. Some mode categories overlap. Compare them individually. A zero can reflect rounding, “Suppressed” means a confidential value and “N/A” means the average does not apply.</p>
 <p id="coverage"></p>
 <p>Adapted from Statistics Canada, 2021 Census of Population and <a href="https://geo.statcan.gc.ca/geo_wa/rest/services/2021/Cartographic_boundary_files/MapServer/11">2021 cartographic boundaries</a> (<a href="https://data.source.coop/dataforcanada/d4c-datapkg-statistical/archive/statcan/boundaries/2021/lct_000b21a_e.zip">Data for Canada archive</a>). Used under the <a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada Open Licence</a>. This independent adaptation does not carry Statistics Canada’s endorsement.</p>
-<p>Choosing a region loads its public file from CoolCode. Tract filters, coordinates and calculations stay in this tab. Shared links include the selected area, mode and time. The station illustration is decorative.</p>
+<p>CoolCode serves the selected regions’ public files. Tract filters, coordinates and guesses stay in this tab. Links include selected areas, travel modes, the displayed time and view. The streets and vehicles are illustrations. The lanes compare arrival counts, without measuring speed or distance.</p>
 </section>
 </main>
 <footer class="wrap"><span>By Jeffrey Dyer</span><a href="{{SOURCE_URL}}">Source code</a>{{ISSUE_LINK}}<a href="https://coolcode.ca/">CoolCode.ca</a></footer>

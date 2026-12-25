@@ -1,12 +1,20 @@
 # Arrival Clock
 
-[Explore Canadian workplace arrivals](https://coolcode.ca/arrivalclock/) · [Halifax](https://coolcode.ca/arrivalclock/#place=205&mode=1&time=7) · [Vancouver](https://coolcode.ca/arrivalclock/#place=933&mode=1&time=8)
+[Guess the morning peak](https://coolcode.ca/arrivalclock/) · [Halifax transit vs car](https://coolcode.ca/arrivalclock/#place=205&mode=12&time=8&compare=2&view=peak) · [Halifax](https://coolcode.ca/arrivalclock/#place=205&mode=1&time=7) · [Vancouver](https://coolcode.ca/arrivalclock/#place=933&mode=1&time=8)
 
 By Jeffrey Dyer. An independent, static explorer of the **2021 Census**. The station clock shows the beginning of each arrival window. Its amber wedge spans the window. Play advances one published interval at a time, regardless of interval length. The train and sky are illustrations.
 
 <!-- coolcode:guide -->
-Try Halifax at 7:30 am. Of 141,780 commuters with a usual workplace in the region, 22,525 arrived in that half hour. Select a tract on the map, change the travel mode or paste workplace coordinates to explore the local pattern.
+Guess Halifax’s busiest half hour for public transit arrivals at work. Play the morning beside car, truck or van arrivals, compare two workplace neighbourhoods or open a count on the tract map. The 2021 Census estimates cover workers with a usual workplace.
 <!-- /coolcode:guide -->
+
+## Morning game
+
+Guess the start of the busiest arrival window for group A from 5 to 9 am local time. Choose any of the eight equal half hours or skip straight to the answer. The result shows the absolute difference in minutes from your guess to the nearest peak. A tie accepts every winning window. A suppressed cell or eight rounded zeros prevents scoring for that group. Only two unique peaks produce a time difference. For two regions in different time zones, we compare local clock times.
+
+Choose a bar or **Play morning**. The lane position and each bar show the selected count divided by that group’s morning peak. Each colour has its own scale. A marker can move back when arrivals fall. The animated vehicles illustrate the counts and convey no route, speed or distance. Reduced motion switches off transitions. **Check counts** lists all 16 records. Open a count or travel mode to inspect the full clock, duration chart, tract map and source row.
+
+For example, the Halifax region had 19,470 arrivals by car, truck or van at 7:30–7:59 am (CSV record 357,633, coordinate 1065.7.2). The transit peak started 30 minutes later at 8:00–8:29 with 1,595 (record 357,664, coordinate 1065.8.12). The [Vancouver region](https://coolcode.ca/arrivalclock/#place=933&mode=12&time=9&compare=2&view=peak) also had a 30-minute gap, from 8:00–8:29 (82,820) to 8:30–8:59 (14,895).
 
 ## Use and verify
 
@@ -18,13 +26,15 @@ The [Statistics Canada table](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?
 * **Scope.** 2,115,792 records for 50 regions and 6,247 tracts, with 21 modes and 16 time selections including the published full-day total. Region totals use the region’s own record. Tracts can be suppressed. Do not sum the map to obtain a regional total. Morning peaks include tied half hours. Longer intervals later in the day cannot be compared directly with the morning half hours.
 * **Geography.** [Statistics Canada 2021 Census cartographic boundaries](https://geo.statcan.gc.ca/geo_wa/rest/services/2021/Cartographic_boundary_files/MapServer/11), file `lct_000b21a_e.zip`, retrieved from the [Data for Canada mirror](https://data.source.coop/dataforcanada/d4c-datapkg-statistical/archive/statcan/boundaries/2021/lct_000b21a_e.zip). The importer verifies the exact CTUID and DGUID pairing. It simplifies each shape in the source projection with a 25 m tolerance, converts to WGS84 and rounds to five decimal places. Small gaps and overlaps are possible. The browser fits a local equirectangular view. The map indicates counts per tract, independent of land area. This view is unsuitable for precision boundaries or address verification.
 * **Downloads.** The CSV for the selected area and mode includes all 15 intervals, the published total, source coordinates and CSV record numbers. Unavailable averages marked `...` in the source are not applicable, even when the source numeric cell says zero. Suppressed cells carry `x`. Zero counts remain distinct.
-* **Privacy.** CoolCode serves the selected region's file, plus the standard shared site scripts. No API keys or local persistence. Latitude, longitude and typed tract filters stay local. The URL fragment and copied link include the chosen region or tract, mode member and time member. The aggregate counter does not need these inputs.
+* **Privacy.** CoolCode serves the selected regions’ files and standard shared site scripts. No API keys or local persistence. Latitude, longitude and typed tract filters stay local. The URL fragment and copied link include the chosen areas, mode members, displayed time and view. The guess and score stay in the tab. The aggregate counter does not need these inputs.
 
 Adapted from Statistics Canada, 2021 Census of Population and 2021 Census Boundary Files under the [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence). This independent adaptation is not endorsed by Statistics Canada. [DM Sans](web/body-OFL.txt) is bundled under the SIL Open Font License.
 
 ## Expand or customize
 
 Edit [web/presets.json](web/presets.json) to change the initial selection, quick examples and playback delay. For example, add `{"label":"Winnipeg at 8","place":"602","mode":1,"time":8}`. Use a three-digit region code, or the region plus a seven-character tract suffix such as `2050009.00`. The one-based mode and time IDs come from [the index](web/capture/index.json). Time member 1 is the automatic full-day comparison. Select an arrival window from members 2 through 16. Region and tract selectors derive from the full capture and accept selections outside the presets.
+
+Use the nonempty `challenges` array in the same file for the morning game. Its first entry is the opening round. Add `{"label":"Vancouver vs Toronto","place":"933","mode":12,"against":"535","compare":12,"time":8}` to compare transit arrivals. Select time members 2–9. Group A uses `place` and `mode`. Group B uses `against` (defaults to the same place) and `compare` (mode ID). Set `rushMilliseconds` to change the delay between half hours. Links with `view=guess` open a game and `view=peak` opens the result. Existing links without a view still open the clock. Test a new preset, run the checks below and publish through the same main workflow. No census download is needed to edit presets.
 
 The application uses a reviewed, unscheduled historical snapshot checked December 23, 2026. The offline build needs only Python's standard library. To re-import, first inspect both downloads against [source.json](source.json). Pin any reviewed replacement by updating its hash and edition metadata after checking coverage, labels, footnotes and coordinate semantics. Keep older editions in Git. Never change the check date just for a rebuild. From the repository root, on a Python 3.12 workstation:
 

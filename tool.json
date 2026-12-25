@@ -1,7 +1,7 @@
 {
   "id": "arrivalclock",
   "title": "Arrival Clock",
-  "description": "See when people reached work in the 2021 Census. Compare commuting times, travel modes and workplace neighbourhoods across Canada.",
+  "description": "Guess the busiest half hour for getting to work. Compare two commutes and map workplace arrivals in Canada’s 2021 Census.",
   "category": "places",
   "tags": [
     "commuting",
@@ -12,7 +12,10 @@
     "census tracts",
     "workplace",
     "Statistics Canada",
-    "2021 Census"
+    "2021 Census",
+    "rush hour",
+    "morning commute",
+    "guessing game"
   ],
   "icon": "route",
   "url": "/arrivalclock/",

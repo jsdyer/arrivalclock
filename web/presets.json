@@ -6,5 +6,13 @@
     {"label":"Montréal by bike","place":"462","mode":19,"time":9},
     {"label":"Toronto at night","place":"535","mode":1,"time":15}
   ],
-  "playMilliseconds": 2200
+  "playMilliseconds": 2200,
+  "rushMilliseconds": 1300,
+  "challenges": [
+    {"label":"Halifax transit","place":"205","mode":12,"compare":2,"time":8},
+    {"label":"Coast to coast","place":"933","mode":12,"against":"205","compare":12,"time":8},
+    {"label":"Montréal by bike","place":"462","mode":19,"compare":12,"time":8},
+    {"label":"Halifax tract 0009.00","place":"2050009.00","mode":1,"against":"205","compare":1,"time":8},
+    {"label":"Calgary on foot","place":"825","mode":18,"compare":19,"time":8}
+  ]
 }

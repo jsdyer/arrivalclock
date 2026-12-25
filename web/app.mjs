@@ -1,4 +1,6 @@
 import {starts,end,order,morning,windowLabel,fmt,modeLabel,shortName,observation,viewFrom,fragment,morningPeak,makeCsv} from './model.mjs'
+import {rushHour} from './rush.mjs'
+import {rushFrom,rushLink} from './rush-model.mjs'
 import {mapExplorer} from './map.mjs'
 const $=id=>document.getElementById(id)
 const el=(tag,text='')=>{const n=document.createElement(tag);n.textContent=text;return n}
@@ -6,7 +8,50 @@ const press=(button,on)=>button.setAttribute('aria-pressed',String(on))
 const add=(id,name,value)=>$(id).add(new Option(name,value))
 const json=async path=>{const res=await fetch('./'+path);if(!res.ok)throw Error('Cannot load '+path);return res.json()}
 const change=(values)=>{$('hint').textContent='';stop();openView({...view,...values})}
-let catalog,presets,data,region,view,timer,downloader,revision=0
+let catalog,presets,data,region,view,timer,downloader,rush,lastPair,revision=0
+// Reuse the current pair without keeping a national map in memory.
+const recent=new Map()
+function loadRegion(code){
+  if(!recent.has(code)){
+    if(recent.size>=3)recent.delete(recent.keys().next().value)
+    const request=json('capture/'+code+'.json')
+    recent.set(code,request)
+    request.catch(()=>{if(recent.get(code)===request)recent.delete(code)})
+  }
+  return recent.get(code)
+}
+function panel(game){
+  $('loading').hidden=true
+  $('switch').hidden=false
+  $('rush').hidden=!game
+  $('tool').hidden=game
+  press($('rush-tab'),game)
+  press($('clock-tab'),!game)
+}
+async function openRush(next,save=true){
+  stop()
+  const id=++revision
+  next={...next,against:next.against??next.place}
+  try{
+    const datasets=await Promise.all([next.place,next.against].map(k=>loadRegion(k.slice(0,3))))
+    if(id!==revision)return
+    if(!Object.hasOwn(datasets[0].areas,next.place)||!Object.hasOwn(datasets[1].areas,next.against)){
+      $('hint').textContent='That comparison contains an unknown workplace. Showing the clock.'
+      return openView(presets.default)
+    }
+    panel(true)
+    lastPair=next
+    if(save)history.replaceState(null,'',rushLink(next))
+    rush.render(next,datasets)
+  }catch(e){
+    if(id===revision){
+      warn('Could not load the comparison. Reload or try the clock.')
+      $('loading').append(' ',el('a','Open Halifax'))
+      $('loading').lastElementChild.href=fragment(presets.default)
+      console.error(e)
+    }
+  }
+}
 const record=(time=view.time)=>observation(catalog,data,{...view,time})
 const map=mapExplorer(place=>change({place}))
 function clock(){
@@ -86,15 +131,16 @@ function render(){
 }
 function warn(message){
   $('loading').hidden=false;$('loading').textContent=message
-  $('tool').hidden=true
+  $('rush').hidden=$('tool').hidden=true
 }
 async function openView(next,save=true){
   const id=++revision
+  rush.stop()
   const nextRegion=next.place.slice(0,3)
   try{
     if(region!==nextRegion){
       warn('Opening '+shortName(catalog.regions[nextRegion])+'…')
-      const capture=await json('capture/'+nextRegion+'.json')
+      const capture=await loadRegion(nextRegion)
       if(id!==revision)return
       region=nextRegion;data=capture
       $('area').replaceChildren()
@@ -106,10 +152,11 @@ async function openView(next,save=true){
       $('hint').textContent='This tract was not found. Showing the whole region.'
     }
     view=next
-    $('tool').hidden=false;$('loading').hidden=true
+    panel(false)
     render()
     if(save)history.replaceState(null,'',fragment(view))
   }catch(e){
+    if(id!==revision)return
     stop();warn('This workplace table could not be opened. Reload the page to try again.')
     $('loading').append(' ',el('a','Open Halifax'))
     $('loading').lastElementChild.href=fragment(presets.default)
@@ -120,18 +167,39 @@ function step(direction){
   openView({...view,time:order[(order.indexOf(view.time)+direction+order.length)%order.length]})
 }
 function stop(){
+  rush?.stop()
   if(timer)clearInterval(timer)
   timer=null;$('play').textContent=$('map-play').textContent='▶ Play the day'
   $('scene').classList.remove('moving')
 }
 function readHash(){
   const hash=location.hash.includes('=')?location.hash:''
-  const next=viewFrom(hash,presets.default,catalog)
+  const requested=new URLSearchParams(hash.slice(1)).has('view')
+  const game=rushFrom(hash||rushLink(presets.challenges[0]),presets.challenges[0],catalog)
+  if((!location.hash||requested)&&game)return openRush(game,false)
+  const next=requested?null:viewFrom(hash,presets.default,catalog)
   $('hint').textContent=next?'':'This link has an unknown selection. Showing the default example.'
   stop();openView(next??{...presets.default},false)
 }
 async function init(){
   [catalog,presets]=await Promise.all([json('capture/index.json'),json('presets.json')])
+  rush=rushHour(catalog,presets,loadRegion,openRush)
+  $('rush-tab').onclick=()=>{
+    if(!$('rush').hidden)return
+    const target=view??presets.default
+    const same=lastPair?.place===target.place&&lastPair.mode===target.mode
+    const other=same?lastPair:{compare:target.mode===12?2:12}
+    openRush({...other,...target,time:morning.includes(target.time)?target.time:8,view:'guess'})
+  }
+  function clockSelection(){
+    const pair=rushFrom(location.hash,presets.challenges[0],catalog)
+    return pair??(location.hash?lastPair:null)??presets.default
+  }
+  $('clock-tab').onclick=()=>{
+    if(!$('tool').hidden)return
+    const {place,mode,time}=clockSelection()
+    openView({place,mode,time})
+  }
   for(const [code,label] of Object.entries(catalog.regions).sort((a,b)=>a[1].localeCompare(b[1],'en-CA')))add('region',label.replace('(CA)',' (CA)'),code)
   for(let m=1;m<=catalog.modes.length;m++)add('mode',modeLabel(catalog,m),m)
   for(const t of order)for(const which of ['time','map-time'])add(which,windowLabel(t),t)
@@ -167,12 +235,17 @@ async function init(){
     catch{$('copy').hidden=false;$('copy').value=url;$('copy').select()}
   }
   for(const link of document.querySelectorAll('a[href^="#"]')){
-    link.onclick=e=>{
+    link.onclick=async e=>{
+      if(link.hash==='#map'&&$('tool').hidden){
+        e.preventDefault()
+        const {place,mode,time}=clockSelection()
+        await openView({place,mode,time})
+      }
       const target=document.getElementById(link.hash.slice(1))
       if(target){e.preventDefault();target.scrollIntoView();target.tabIndex=-1;target.focus({preventScroll:true})}
     }
   }
-  addEventListener('hashchange',readHash)
+  addEventListener('hashchange',()=>{readHash();$('main').scrollIntoView()})
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
   readHash()
 }
